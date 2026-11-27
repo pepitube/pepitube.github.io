@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion TikTok</title><meta name="robots" content="noindex">
+<style>
+:root{--sapin:#0F3D3E;--nuit:#0A2A2B;--coquille:#FAFAF7;--moutarde:#E8B931;--menthe:#9FE2BF}
+*{box-sizing:border-box}body{margin:0;background:var(--sapin);color:var(--coquille);font:400 17px/1.6 "Nunito Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 16px 64px}h1,h2{font-family:Gabarito,system-ui,sans-serif;font-weight:800;line-height:1.2}
+h1{font-size:2rem;margin:.2em 0 .4em}h2{font-size:1.25rem;margin-top:2em;color:var(--moutarde)}a{color:var(--menthe)}
+.logo{width:260px;max-width:70%;display:block;margin-bottom:24px}.slogan{font-size:1.2rem;color:var(--moutarde);font-weight:800}
+.liens{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.liens a{background:var(--nuit);padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:800}
+footer{margin-top:48px;font-size:.9rem;opacity:.8}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@800&family=Nunito+Sans:wght@400;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png">
+<style>
+input{width:100%;padding:12px;border-radius:12px;border:0;font:inherit;margin:8px 0 16px}
+button,.bouton{display:inline-block;background:var(--moutarde);color:var(--nuit);border:0;border-radius:999px;padding:12px 22px;font:800 1rem "Nunito Sans",sans-serif;cursor:pointer;text-decoration:none}
+code{display:block;background:var(--nuit);padding:14px;border-radius:12px;word-break:break-all;margin:12px 0;font-size:.95rem}
+.cache{display:none}
+</style>
+</head><body><main>
+<a href="index.html"><img class="logo" src="logo.svg" alt="Pépitube"></a>
+<h1>Connexion TikTok</h1>
+<section id="demande">
+<p>Page de connexion de l'application Pépitube à son compte TikTok.</p>
+<label for="cle">Client key de l'app TikTok (visible dans le portail développeur, ce n'est pas un secret)</label>
+<input id="cle" autocomplete="off" placeholder="aw...">
+<button id="aller">Autoriser Pépitube sur TikTok</button>
+</section>
+<section id="resultat" class="cache">
+<p>C'est fait. Copie ce code et colle-le dans GitHub, onglet <b>Actions</b> &gt; <b>TikTok : connecter le compte</b> &gt; <b>Run workflow</b>.
+Il n'est valable que quelques minutes.</p>
+<code id="code"></code>
+<button id="copier">Copier le code</button>
+</section>
+<section id="erreur" class="cache"><p id="message"></p></section>
+<footer><a href="conditions.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Confidentialité</a></footer>
+</main>
+<script>
+const p = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+if (p.get("code")) {
+  $("demande").classList.add("cache"); $("resultat").classList.remove("cache");
+  $("code").textContent = p.get("code");
+  $("copier").onclick = () => navigator.clipboard.writeText(p.get("code")).then(() => $("copier").textContent = "Copié ✓");
+} else if (p.get("error")) {
+  $("demande").classList.add("cache"); $("erreur").classList.remove("cache");
+  $("message").textContent = "TikTok a refusé : " + (p.get("error_description") || p.get("error"));
+}
+$("aller").onclick = () => {
+  const cle = $("cle").value.trim();
+  if (!cle) return;
+  const q = new URLSearchParams({client_key: cle, scope: "user.info.basic,video.upload", response_type: "code",
+    redirect_uri: location.origin + location.pathname, state: "pepitube"});
+  location.href = "https://www.tiktok.com/v2/auth/authorize/?" + q;
+};
+</script>
+</body></html>
